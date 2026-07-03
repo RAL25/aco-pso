@@ -297,7 +297,7 @@ def plotar_comparacao_boxplot(classicos, otimizados, n_cidades):
     plt.title(f'Dispersão dos Resultados ({n_cidades} Cidades - 10 Execuções)')
     plt.ylabel('Distância Total da Rota')
     plt.grid(True, linestyle="--", alpha=0.5)
-    nome_arquivo = f"graficos-comparativos/comparacao_boxplot_{n_cidades}_cidades.png"
+    nome_arquivo = f"graficos/comparacao_boxplot_{n_cidades}_cidades.png"
     plt.savefig(nome_arquivo, bbox_inches='tight')
     plt.close()
     print(f"Gráfico '{nome_arquivo}' gerado com sucesso!")
@@ -312,7 +312,7 @@ def plotar_convergencia_aco_comparativo(hist_classico, hist_otimizado, n_cidades
     plt.ylabel("Distância da Rota")
     plt.grid(True, linestyle="--", alpha=0.5)
     plt.legend()
-    nome_arquivo = f"graficos-comparativos/convergencia_aco_{n_cidades}_cidades.png"
+    nome_arquivo = f"graficos/convergencia_aco_{n_cidades}_cidades.png"
     plt.savefig(nome_arquivo, bbox_inches='tight')
     plt.close()
     print(f"Gráfico '{nome_arquivo}' gerado com sucesso!")
@@ -333,7 +333,7 @@ def plotar_grafico_barras_geral(tamanhos, medias_classicas, medias_otimizadas):
     plt.legend()
     plt.grid(axis='y', linestyle='--', alpha=0.7)
     
-    plt.savefig("graficos-comparativos/grafico_comparacao_geral.png", bbox_inches='tight')
+    plt.savefig("graficos/grafico_comparacao_geral.png", bbox_inches='tight')
     plt.close()
     print("\nGráfico Histórico Geral 'grafico_comparacao_geral.png' gerado com sucesso para os slides!")
 
@@ -419,7 +419,7 @@ def rodar_experimento_completo():
         plt.xlabel("Iteração do PSO")
         plt.ylabel("Fitness Médio")
         plt.grid(True, linestyle="--", alpha=0.5)
-        plt.savefig(f"graficos-comparativos/convergencia_pso_{n}_cidades.png", bbox_inches='tight')
+        plt.savefig(f"graficos/convergencia_pso_{n}_cidades.png", bbox_inches='tight')
         plt.close()
 
     # ----------------------------------------------------
