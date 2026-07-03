@@ -1,0 +1,62 @@
+> python3 aco-puro.py
+Gerando problema com 10 cidades...
+Iniciando o algoritmo ACO Puro...
+
+Iteração 010 | Melhor distância global: 3052.35
+Iteração 020 | Melhor distância global: 3052.35
+Iteração 030 | Melhor distância global: 3052.35
+Iteração 040 | Melhor distância global: 3052.35
+Iteração 050 | Melhor distância global: 3052.35
+Iteração 060 | Melhor distância global: 3052.35
+Iteração 070 | Melhor distância global: 3052.35
+Iteração 080 | Melhor distância global: 3052.35
+Iteração 090 | Melhor distância global: 3052.35
+Iteração 100 | Melhor distância global: 3052.35
+
+==================================================
+RESULTADO FINAL
+==================================================
+Melhor distância encontrada: 3052.35
+Melhor rota: [9, 7, 1, 5, 6, 4, 0, 8, 2, 3]
+
+
+Gerando problema com 20 cidades...
+Iniciando o algoritmo ACO Puro...
+
+Iteração 010 | Melhor distância global: 3965.58
+Iteração 020 | Melhor distância global: 3843.83
+Iteração 030 | Melhor distância global: 3843.83
+Iteração 040 | Melhor distância global: 3843.83
+Iteração 050 | Melhor distância global: 3843.83
+Iteração 060 | Melhor distância global: 3843.83
+Iteração 070 | Melhor distância global: 3843.83
+Iteração 080 | Melhor distância global: 3843.83
+Iteração 090 | Melhor distância global: 3843.83
+Iteração 100 | Melhor distância global: 3843.83
+
+==================================================
+RESULTADO FINAL
+==================================================
+Melhor distância encontrada: 3843.83
+Melhor rota: [5, 14, 11, 13, 1, 19, 7, 12, 16, 2, 10, 9, 3, 8, 0, 4, 17, 15, 6, 18]
+
+
+Gerando problema com 50 cidades...
+Iniciando o algoritmo ACO Puro...
+
+Iteração 010 | Melhor distância global: 6039.57
+Iteração 020 | Melhor distância global: 5836.81
+Iteração 030 | Melhor distância global: 5623.90
+Iteração 040 | Melhor distância global: 5592.56
+Iteração 050 | Melhor distância global: 5563.73
+Iteração 060 | Melhor distância global: 5563.73
+Iteração 070 | Melhor distância global: 5563.73
+Iteração 080 | Melhor distância global: 5563.73
+Iteração 090 | Melhor distância global: 5563.73
+Iteração 100 | Melhor distância global: 5563.73
+
+==================================================
+RESULTADO FINAL
+==================================================
+Melhor distância encontrada: 5563.73
+Melhor rota: [1, 19, 13, 42, 47, 11, 14, 5, 37, 18, 33, 24, 36, 6, 21, 31, 48, 38, 28, 44, 20, 45, 30, 4, 40, 0, 32, 39, 29, 17, 35, 15, 46, 22, 2, 10, 23, 3, 43, 25, 34, 8, 9, 26, 27, 49, 16, 7, 12, 41]

@@ -1,0 +1,95 @@
+
+############################################################
+FASE 1: TESTANDO O ACO CLÁSSICO (PARÂMETROS FIXOS)
+############################################################
+
+Executando problema com 100 cidades...
+Execução 01 | Melhor distância = 32295.79 | Tempo = 5.2051s | Iterações = 123
+Execução 02 | Melhor distância = 33114.89 | Tempo = 6.3984s | Iterações = 152
+Execução 03 | Melhor distância = 33205.01 | Tempo = 5.7094s | Iterações = 132
+Execução 04 | Melhor distância = 31125.24 | Tempo = 5.8767s | Iterações = 133
+Execução 05 | Melhor distância = 33190.36 | Tempo = 5.1057s | Iterações = 121
+Execução 06 | Melhor distância = 33150.07 | Tempo = 7.5634s | Iterações = 179
+Execução 07 | Melhor distância = 32220.02 | Tempo = 4.0094s | Iterações = 93
+Execução 08 | Melhor distância = 33184.23 | Tempo = 7.6313s | Iterações = 181
+Execução 09 | Melhor distância = 33196.46 | Tempo = 6.5234s | Iterações = 154
+Execução 10 | Melhor distância = 33767.62 | Tempo = 5.5584s | Iterações = 132
+
+===================================================================================================================
+RESUMO ESTATÍSTICO DAS SOLUÇÕES
+===================================================================================================================
+Cidades   Média          Mediana        Moda                Desvio Padrão     Melhor         Pior           
+-------------------------------------------------------------------------------------------------------------------
+100       32844.97       33167.15       Sem moda            756.78            31125.24       33767.62       
+
+===================================================================================================================
+RESUMO ESTATÍSTICO DO TEMPO DE EXECUÇÃO
+===================================================================================================================
+Cidades   Tempo médio (s)     Mediana (s)       Desvio Padrão     Menor tempo    Maior tempo    Iterações médias  
+-------------------------------------------------------------------------------------------------------------------
+100       5.9581              5.7931            1.1160            4.0094         7.6313         140.00            
+
+===================================================================================================================
+MELHORES ROTAS ENCONTRADAS
+===================================================================================================================
+
+Problema com 100 cidades
+Melhor distância: 31125.24
+Melhor rota: [1, 31, 37, 96, 10, 97, 19, 99, 61, 58, 5, 57, 80, 74, 30, 43, 88, 24, 28, 67, 76, 86, 15, 69, 42, 84, 81, 70, 18, 71, 93, 56, 14, 50, 22, 75, 34, 48, 8, 29, 9, 0, 73, 32, 72, 44, 47, 54, 12, 63, 66, 51, 33, 26, 78, 77, 35, 82, 55, 95, 90, 62, 45, 40, 89, 59, 92, 16, 41, 91, 53, 94, 64, 27, 23, 25, 4, 20, 39, 38, 68, 7, 65, 98, 13, 83, 87, 6, 46, 21, 49, 17, 11, 36, 85, 60, 79, 52, 2, 3]
+Observação: a rota é cíclica, ou seja, a última cidade retorna para a primeira.
+
+
+############################################################
+FASE 2: TESTANDO O ACO OTIMIZADO PELO PSO
+############################################################
+
+============================================================
+OTIMIZANDO PARÂMETROS COM PSO PARA 100 CIDADES
+============================================================
+PSO Iteração 01 | Melhor fitness = 8299.39 | Tempo = 233.75s
+PSO Iteração 02 | Melhor fitness = 8167.39 | Tempo = 270.98s
+PSO Iteração 03 | Melhor fitness = 8102.96 | Tempo = 268.32s
+PSO Iteração 04 | Melhor fitness = 8084.36 | Tempo = 266.22s
+PSO Iteração 05 | Melhor fitness = 8031.23 | Tempo = 312.80s
+
+[!] O PSO demorou 1352.07 segundos (22.53 minutos) para encontrar a melhor configuração.
+
+Parâmetros encontrados para 100 cidades:
+Alpha: 1.23 | Beta: 2.42 | Rho: 0.26 | Q: 100.00
+
+Executando 10 testes do ACO com esses parâmetros...
+Execução 01 | Melhor distância = 8176.02 | Tempo = 5.5737s | Iterações = 126
+Execução 02 | Melhor distância = 8073.75 | Tempo = 6.6511s | Iterações = 151
+Execução 03 | Melhor distância = 8271.36 | Tempo = 4.8681s | Iterações = 111
+Execução 04 | Melhor distância = 8212.15 | Tempo = 4.1119s | Iterações = 87
+Execução 05 | Melhor distância = 8403.61 | Tempo = 3.5293s | Iterações = 80
+Execução 06 | Melhor distância = 8176.55 | Tempo = 6.6223s | Iterações = 147
+Execução 07 | Melhor distância = 8058.40 | Tempo = 5.1199s | Iterações = 117
+Execução 08 | Melhor distância = 8101.49 | Tempo = 3.9762s | Iterações = 90
+Execução 09 | Melhor distância = 8020.03 | Tempo = 4.6504s | Iterações = 106
+Execução 10 | Melhor distância = 8085.81 | Tempo = 5.1931s | Iterações = 118
+
+RESUMO DO ACO + PSO:
+
+===================================================================================================================
+RESUMO ESTATÍSTICO DAS SOLUÇÕES
+===================================================================================================================
+Cidades   Média          Mediana        Moda                Desvio Padrão     Melhor         Pior           
+-------------------------------------------------------------------------------------------------------------------
+100       8157.92        8138.76        Sem moda            116.06            8020.03        8403.61        
+
+===================================================================================================================
+RESUMO ESTATÍSTICO DO TEMPO DE EXECUÇÃO
+===================================================================================================================
+Cidades   Tempo médio (s)     Mediana (s)       Desvio Padrão     Menor tempo    Maior tempo    Iterações médias  
+-------------------------------------------------------------------------------------------------------------------
+100       5.0296              4.9940            1.0472            3.5293         6.6511         113.30            
+
+===================================================================================================================
+MELHORES ROTAS ENCONTRADAS
+===================================================================================================================
+
+Problema com 100 cidades
+Melhor distância: 8020.03
+Melhor rota: [3, 11, 31, 58, 30, 61, 2, 79, 62, 90, 57, 5, 16, 44, 41, 92, 35, 1, 99, 19, 77, 55, 8, 29, 12, 66, 33, 51, 20, 39, 38, 7, 89, 56, 4, 32, 76, 67, 86, 15, 40, 6, 73, 68, 46, 65, 0, 87, 78, 21, 34, 49, 48, 17, 69, 98, 14, 54, 88, 43, 97, 93, 63, 28, 85, 59, 72, 81, 82, 95, 71, 24, 74, 36, 80, 45, 9, 26, 13, 83, 94, 53, 91, 70, 18, 60, 75, 84, 22, 25, 50, 96, 37, 23, 52, 10, 27, 42, 64, 47]
+Observação: a rota é cíclica, ou seja, a última cidade retorna para a primeira.
