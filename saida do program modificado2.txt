@@ -1,0 +1,98 @@
+saida do program-modificado2:
+> python3 program-modificado2.py
+
+======================================================================
+PROCESSO DE OTIMIZAÇÃO E COMPARATIVO PARA 10 CIDADES
+======================================================================
+Iniciando Otimização dos Parâmetros via PSO (5 iterações) para 10 cidades...
+  > Geração 001/5 | Melhor Fitness: 2403.87 | Tempo: 4.86s
+  > Geração 002/5 | Melhor Fitness: 2403.87 | Tempo: 3.04s
+  > Geração 003/5 | Melhor Fitness: 2403.87 | Tempo: 3.21s
+  > Geração 004/5 | Melhor Fitness: 2403.87 | Tempo: 3.55s
+  > Geração 005/5 | Melhor Fitness: 2403.87 | Tempo: 4.20s
+
+--------------------------------------------------
+CONFIGURAÇÃO ENCONTRADA PELO PSO PARA 10 CIDADES:
+  > Alpha (α): 0.6444 | Beta (β): 1 | Rho (ρ): 0.1089 | Q: 12.0000 | Formigas (na): 10
+Tempo de Execução do PSO: 18.87s
+--------------------------------------------------
+Executando Prova Estatística (10 execuções) para 10 cidades...
+
+Resultados Parciais (10 Cidades):
+  > ACO CLÁSSICO:  Média = 2556.73 | Melhor = 2403.87
+  > ACO + PSO:     Média = 2428.86 | Melhor = 2403.87
+Gráfico 'graficos-comparativos/comparacao_boxplot_10_cidades.png' gerado com sucesso!
+Gráfico 'graficos-comparativos/convergencia_aco_10_cidades.png' gerado com sucesso!
+
+======================================================================
+PROCESSO DE OTIMIZAÇÃO E COMPARATIVO PARA 20 CIDADES
+======================================================================
+Iniciando Otimização dos Parâmetros via PSO (5 iterações) para 20 cidades...
+  > Geração 001/5 | Melhor Fitness: 3048.93 | Tempo: 16.83s
+  > Geração 002/5 | Melhor Fitness: 3048.93 | Tempo: 18.10s
+  > Geração 003/5 | Melhor Fitness: 3048.93 | Tempo: 22.64s
+  > Geração 004/5 | Melhor Fitness: 3048.93 | Tempo: 24.47s
+  > Geração 005/5 | Melhor Fitness: 3048.93 | Tempo: 20.71s
+
+--------------------------------------------------
+CONFIGURAÇÃO ENCONTRADA PELO PSO PARA 20 CIDADES:
+  > Alpha (α): 1.8047 | Beta (β): 3 | Rho (ρ): 0.5442 | Q: 82.9642 | Formigas (na): 41
+Tempo de Execução do PSO: 102.76s
+--------------------------------------------------
+Executando Prova Estatística (10 execuções) para 20 cidades...
+
+Resultados Parciais (20 Cidades):
+  > ACO CLÁSSICO:  Média = 4715.66 | Melhor = 4094.87
+  > ACO + PSO:     Média = 3048.93 | Melhor = 3048.93
+Gráfico 'graficos-comparativos/comparacao_boxplot_20_cidades.png' gerado com sucesso!
+Gráfico 'graficos-comparativos/convergencia_aco_20_cidades.png' gerado com sucesso!
+
+======================================================================
+PROCESSO DE OTIMIZAÇÃO E COMPARATIVO PARA 50 CIDADES
+======================================================================
+Iniciando Otimização dos Parâmetros via PSO (5 iterações) para 50 cidades...
+  > Geração 001/5 | Melhor Fitness: 5879.34 | Tempo: 72.44s
+  > Geração 002/5 | Melhor Fitness: 5846.92 | Tempo: 125.91s
+  > Geração 003/5 | Melhor Fitness: 5827.13 | Tempo: 207.96s
+  > Geração 004/5 | Melhor Fitness: 5827.13 | Tempo: 173.53s
+  > Geração 005/5 | Melhor Fitness: 5827.13 | Tempo: 173.68s
+
+--------------------------------------------------
+CONFIGURAÇÃO ENCONTRADA PELO PSO PARA 50 CIDADES:
+  > Alpha (α): 1.5881 | Beta (β): 4 | Rho (ρ): 0.0100 | Q: 39.7441 | Formigas (na): 44
+Tempo de Execução do PSO: 753.53s
+--------------------------------------------------
+Executando Prova Estatística (10 execuções) para 50 cidades...
+
+Resultados Parciais (50 Cidades):
+  > ACO CLÁSSICO:  Média = 16014.75 | Melhor = 14938.25
+  > ACO + PSO:     Média = 5849.00 | Melhor = 5809.31
+Gráfico 'graficos-comparativos/comparacao_boxplot_50_cidades.png' gerado com sucesso!
+Gráfico 'graficos-comparativos/convergencia_aco_50_cidades.png' gerado com sucesso!
+
+======================================================================
+PROCESSO DE OTIMIZAÇÃO E COMPARATIVO PARA 100 CIDADES
+======================================================================
+Iniciando Otimização dos Parâmetros via PSO (5 iterações) para 100 cidades...
+  > Geração 001/5 | Melhor Fitness: 8141.94 | Tempo: 299.13s
+  > Geração 002/5 | Melhor Fitness: 8063.73 | Tempo: 465.78s
+  > Geração 003/5 | Melhor Fitness: 8063.73 | Tempo: 586.43s
+  > Geração 004/5 | Melhor Fitness: 8039.52 | Tempo: 560.05s
+  > Geração 005/5 | Melhor Fitness: 8039.52 | Tempo: 529.97s
+
+--------------------------------------------------
+CONFIGURAÇÃO ENCONTRADA PELO PSO PARA 100 CIDADES:
+  > Alpha (α): 1.1975 | Beta (β): 2 | Rho (ρ): 0.2538 | Q: 9.1937 | Formigas (na): 30
+Tempo de Execução do PSO: 2441.37s
+--------------------------------------------------
+Executando Prova Estatística (10 execuções) para 100 cidades...
+
+Resultados Parciais (100 Cidades):
+  > ACO CLÁSSICO:  Média = 33260.05 | Melhor = 32436.90
+  > ACO + PSO:     Média = 8259.84 | Melhor = 8090.78
+Gráfico 'graficos-comparativos/comparacao_boxplot_100_cidades.png' gerado com sucesso!
+Gráfico 'graficos-comparativos/convergencia_aco_100_cidades.png' gerado com sucesso!
+
+Gráfico Histórico Geral 'grafico_comparacao_geral.png' gerado com sucesso para os slides!
+
+

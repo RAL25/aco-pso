@@ -18,8 +18,8 @@ Q = 10
 TAMANHO_TORNEIO = 2
 NUM_EXECUCOES = 10
 
-# Vamos testar com 50 cidades para avaliação comparativa
-TAMANHOS_PROBLEMA = [50]
+# Configurado para rodar a bateria completa de testes
+TAMANHOS_PROBLEMA = [10, 20, 50, 100]
 
 X_SEM_MELHORA = 50
 MAX_ITERACOES = 3000
@@ -32,38 +32,35 @@ SEEDS_GRAFOS = {
 }
 
 # ============================================================
-# [ARTIGO] Parâmetros de Controle do PSO Atualizados
+# Parâmetros de Controle do PSO
 # ============================================================
 NUM_PARTICULAS = 20
 
-# 1. CRITÉRIO DE PARADA: Limite fixo de 500 iterações devido ao custo computacional
-PSO_ITERACOES = 2 
+# NOTA: Mantido em 2 para testes rápidos de execução. 
+# Mude para 500 para a execução final oficial do seu artigo!
+PSO_ITERACOES = 5 
 
-# 2. CONFIGURAÇÃO DE CONTROLE: Fatores cognitivo/social em 2.0 e Fator de Constrição CHI
 C1 = 2.0         # Componente cognitiva (pbest)
 C2 = 2.0         # Componente social (gbest)
 CHI = 0.729      # Fator de constrição de Clerc
 
 # ============================================================
-# Estrutura da Partícula com a nova dimensão (na)
+# Estrutura da Partícula com a dimensão (na)
 # ============================================================
 class Particula:
     def __init__(self):
-        # Posição da partícula no espaço contínuo (Números Reais)
         self.alpha = random.uniform(0.1, 5.0)
-        self.beta = random.uniform(0.1, 5.0)   # Será arredondado no ACO
+        self.beta = random.uniform(0.1, 5.0)   
         self.rho = random.uniform(0.01, 0.90)
         self.q = random.uniform(1.0, 100.0)
-        self.na = random.uniform(5.0, 50.0)    # [ARTIGO] na = Número de formigas adicionado como parâmetro
+        self.na = random.uniform(5.0, 50.0)    
 
-        # Velocidades iniciais zeradas
         self.v_alpha = 0.0
         self.v_beta = 0.0
         self.v_rho = 0.0
         self.v_q = 0.0
         self.v_na = 0.0
 
-        # Memória individual (Melhor posição pessoal)
         self.best_alpha = self.alpha
         self.best_beta = self.beta
         self.best_rho = self.rho
@@ -73,15 +70,10 @@ class Particula:
         self.fitness = float("inf")
         self.best_fitness = float("inf")
 
-# ------------------------------------------------------------
-# [ARTIGO] Inicialização Inteligente da População
-# ------------------------------------------------------------
 def criar_enxame():
     enxame = []
     for i in range(NUM_PARTICULAS):
         particula = Particula()
-        
-        # Metade da população é gerada cobrindo deterministicamente os limites matemáticos
         if i < NUM_PARTICULAS // 2:
             percentual = i / (NUM_PARTICULAS // 2 - 1) if (NUM_PARTICULAS // 2 > 1) else 0.5
             particula.alpha = 0.1 + percentual * (5.0 - 0.1)
@@ -90,14 +82,12 @@ def criar_enxame():
             particula.q = 1.0 + percentual * (100.0 - 1.0)
             particula.na = 5.0 + percentual * (50.0 - 5.0)
             
-            # Atualiza memórias iniciais combinadas
             particula.best_alpha = particula.alpha
             particula.best_beta = particula.beta
             particula.best_rho = particula.rho
             particula.best_q = particula.q
             particula.best_na = particula.na
             
-        # A outra metade continua sendo puramente aleatória
         enxame.append(particula)
     return enxame
 
@@ -107,24 +97,17 @@ def inicializar_melhor_global():
         "fitness": float("inf"), "historico": []
     }
 
-# ------------------------------------------------------------
-# [ARTIGO] Avaliação com Mapeamento de Parâmetros Contínuos -> Inteiros
-# ------------------------------------------------------------
 def avaliar_particula(particula, distancias, seed):
     resultados = []
-    
-    # MAPEAMENTO: Parâmetros contínuos que exigem valores inteiros no ACO são arredondados
     alpha_exec = particula.alpha
     beta_exec = int(round(particula.beta))
     rho_exec = particula.rho
     q_exec = particula.q
     na_exec = int(round(particula.na))
     
-    # Proteções de limite mínimo para os valores inteiros convertidos
     if beta_exec < 1: beta_exec = 1
     if na_exec < 4: na_exec = 4
     
-    # Roda o ACO 3 vezes para tirar uma média robusta do desempenho (fitness)
     for i in range(3):
         resultado = executar_aco(distancias, seed + i, alpha_exec, beta_exec, rho_exec, q_exec, na_exec)
         resultados.append(resultado["melhor_distancia"])
@@ -151,14 +134,10 @@ def atualizar_melhor_global(particula, melhor_global):
         melhor_global["q"] = particula.q
         melhor_global["na"] = particula.na
 
-# ------------------------------------------------------------
-# [ARTIGO] Atualização de Velocidade usando Fator de Constrição (CHI)
-# ------------------------------------------------------------
 def atualizar_velocidade(particula, melhor_global, w_atual):
     r1 = random.random()
     r2 = random.random()
     
-    # Aplicação da fórmula matemática completa do artigo com CHI multiplicando o conjunto total
     particula.v_alpha = CHI * (w_atual * particula.v_alpha + C1 * r1 * (particula.best_alpha - particula.alpha) + C2 * r2 * (melhor_global["alpha"] - particula.alpha))
     particula.v_beta = CHI * (w_atual * particula.v_beta + C1 * r1 * (particula.best_beta - particula.beta) + C2 * r2 * (melhor_global["beta"] - particula.beta))
     particula.v_rho = CHI * (w_atual * particula.v_rho + C1 * r1 * (particula.best_rho - particula.rho) + C2 * r2 * (melhor_global["rho"] - particula.rho))
@@ -175,22 +154,16 @@ def atualizar_posicao(particula):
     particula.q = limitar(particula.q + particula.v_q, 1.0, 100.0)
     particula.na = limitar(particula.na + particula.v_na, 5.0, 50.0)
 
-# ------------------------------------------------------------
-# [ARTIGO] Motor Executável do PSO com Decaimento da Inércia (w)
-# ------------------------------------------------------------
-def executar_pso(distancias):
+def executar_pso(distancias, n_cidades):
     enxame = criar_enxame()
     melhor_global = inicializar_melhor_global()
     historico_fitness = []
-    
-    # A inércia começa estritamente em 1.0 conforme definido no artigo
     w_atual = 1.0
     
-    print(f"Iniciando Otimização dos Parâmetros via PSO ({PSO_ITERACOES} iterações)...")
+    print(f"Iniciando Otimização dos Parâmetros via PSO ({PSO_ITERACOES} iterações) para {n_cidades} cidades...")
     for iteracao in range(PSO_ITERACOES):
         tempo_inicio_iteracao = time.time()
         
-        # Avalia e atualiza as posições de todo o enxame
         for particula in enxame:
             avaliar_particula(particula, distancias, seed=2026)
             atualizar_melhor_pessoal(particula)
@@ -201,15 +174,10 @@ def executar_pso(distancias):
             atualizar_posicao(particula)
             
         historico_fitness.append(melhor_global["fitness"])
-        
-        # Redução gradual geométrica da inércia a cada iteração do enxame
         w_atual = w_atual * 0.99
-        
         duracao = time.time() - tempo_inicio_iteracao
         
-        # Print resumido a cada 10 gerações para não travar a tela
-        if (iteracao + 1) % 10 == 0 or iteracao == 0 or (iteracao + 1) == PSO_ITERACOES:
-            print(f"  > Geração {iteracao+1:03d}/{PSO_ITERACOES} | Melhor Fitness: {melhor_global['fitness']:.2f} | Inércia (w): {w_atual:.4f} | Tempo: {duracao:.2f}s")
+        print(f"  > Geração {iteracao+1:03d}/{PSO_ITERACOES} | Melhor Fitness: {melhor_global['fitness']:.2f} | Tempo: {duracao:.2f}s")
             
     melhor_global["historico"] = historico_fitness
     return melhor_global
@@ -222,6 +190,7 @@ def gerar_cidades(n, seed):
     return [(random.randint(0, 1000), random.randint(0, 1000)) for _ in range(n)]
 
 def gerar_matriz_distancias(cidades):
+    """Calcula a matriz de distâncias euclidianas (CORRIGIDA)"""
     n = len(cidades)
     matriz = [[0.0] * n for _ in range(n)]
     for i in range(n):
@@ -263,9 +232,9 @@ def construir_rota(cidade_inicial, distancias, feromonios, alpha, beta):
         rota.append(proxima_cidade)
         nao_visitadas.remove(proxima_cidade)
         cidade_atual = proxima_cidade
+        
     return rota
 
-# Modificado para receber o número dinâmico de formigas (num_formigas)
 def executar_aco(distancias, seed, alpha, beta, rho, q, num_formigas):
     random.seed(seed)
     n = len(distancias)
@@ -276,13 +245,14 @@ def executar_aco(distancias, seed, alpha, beta, rho, q, num_formigas):
     iteracoes_sem_melhoria = 0
     iteracao = 0
     
+    historico_convergencia = [] 
+    
     while iteracoes_sem_melhoria < X_SEM_MELHORA and iteracao < MAX_ITERACOES:
         rotas = []
         comprimentos = []
         
         for _ in range(num_formigas):
             cidade_ini = random.randint(0, n - 1)
-            # Correção no nome da função auxiliar de construção
             rota = construir_rota(cidade_ini, distancias, feromonios, alpha, beta)
             comp = calcular_distancia_rota(rota, distancias)
             rotas.append(rota)
@@ -296,7 +266,8 @@ def executar_aco(distancias, seed, alpha, beta, rho, q, num_formigas):
         else:
             iteracoes_sem_melhoria += 1
             
-        # Atualização de feromônios
+        historico_convergencia.append(melhor_distancia_global)
+            
         for i in range(n):
             for j in range(n):
                 feromonios[i][j] *= (1.0 - rho)
@@ -310,12 +281,70 @@ def executar_aco(distancias, seed, alpha, beta, rho, q, num_formigas):
                 
         iteracao += 1
         
-    return {"melhor_distancia": melhor_distancia_global, "melhor_rota": melhor_rota_global}
+    return {
+        "melhor_distancia": melhor_distancia_global, 
+        "melhor_rota": melhor_rota_global,
+        "historico": historico_convergencia
+    }
+
+# ============================================================
+# Funções de Plotagem Adaptadas para Múltiplos Tamanhos
+# ============================================================
+def plotar_comparacao_boxplot(classicos, otimizados, n_cidades):
+    """Gera o Boxplot específico de estabilidade para N cidades."""
+    plt.figure(figsize=(7, 5))
+    plt.boxplot([classicos, otimizados], tick_labels=['ACO Clássico', 'ACO + PSO'])
+    plt.title(f'Dispersão dos Resultados ({n_cidades} Cidades - 10 Execuções)')
+    plt.ylabel('Distância Total da Rota')
+    plt.grid(True, linestyle="--", alpha=0.5)
+    nome_arquivo = f"graficos-comparativos/comparacao_boxplot_{n_cidades}_cidades.png"
+    plt.savefig(nome_arquivo, bbox_inches='tight')
+    plt.close()
+    print(f"Gráfico '{nome_arquivo}' gerado com sucesso!")
+
+def plotar_convergencia_aco_comparativo(hist_classico, hist_otimizado, n_cidades):
+    """Gera o gráfico de convergência comparativo das iterações internas para N cidades."""
+    plt.figure(figsize=(9, 5))
+    plt.plot(hist_classico, color="salmon", linewidth=2, label="ACO Clássico (Fixo)")
+    plt.plot(hist_otimizado, color="forestgreen", linewidth=2, label="ACO + PSO (Otimizado)")
+    plt.title(f"Evolução da Rota Passo a Passo ({n_cidades} Cidades)")
+    plt.xlabel("Iterações Internas do ACO")
+    plt.ylabel("Distância da Rota")
+    plt.grid(True, linestyle="--", alpha=0.5)
+    plt.legend()
+    nome_arquivo = f"graficos-comparativos/convergencia_aco_{n_cidades}_cidades.png"
+    plt.savefig(nome_arquivo, bbox_inches='tight')
+    plt.close()
+    print(f"Gráfico '{nome_arquivo}' gerado com sucesso!")
+
+def plotar_grafico_barras_geral(tamanhos, medias_classicas, medias_otimizadas):
+    """Gera o gráfico de barras comparativo final englobando todos os tamanhos (visto no program-modificado1)"""
+    x = range(len(tamanhos))
+    width = 0.35
+    
+    plt.figure(figsize=(9, 6))
+    plt.bar([i - width/2 for i in x], medias_classicas, width, label='ACO Clássico (Parâmetros Fixos)', color='salmon')
+    plt.bar([i + width/2 for i in x], medias_otimizadas, width, label='ACO + PSO (Parâmetros Otimizados)', color='lightgreen')
+    
+    plt.xlabel('Dimensão do Problema', fontsize=12)
+    plt.ylabel('Distância Média da Rota (Menor é melhor)', fontsize=12)
+    plt.title('Comparação Global de Desempenho: ACO Clássico vs ACO + PSO', fontsize=14)
+    plt.xticks(x, [f"{n} Cidades" for n in tamanhos])
+    plt.legend()
+    plt.grid(axis='y', linestyle='--', alpha=0.7)
+    
+    plt.savefig("graficos-comparativos/grafico_comparacao_geral.png", bbox_inches='tight')
+    plt.close()
+    print("\nGráfico Histórico Geral 'grafico_comparacao_geral.png' gerado com sucesso para os slides!")
 
 # ------------------------------------------------------------
 # Função Orquestradora de Testes Comparativos
 # ------------------------------------------------------------
 def rodar_experimento_completo():
+    # Listas para coletar as médias globais que alimentarão o gráfico de barras comparativo
+    historico_medias_classicas = []
+    historico_medias_otimizadas = []
+    
     for n in TAMANHOS_PROBLEMA:
         cidades = gerar_cidades(n, SEEDS_GRAFOS[n])
         distancias = gerar_matriz_distancias(cidades)
@@ -324,9 +353,9 @@ def rodar_experimento_completo():
         print(f"PROCESSO DE OTIMIZAÇÃO E COMPARATIVO PARA {n} CIDADES")
         print("="*70)
         
-        # FASE 1: Descobrir Parâmetros Otimizados via PSO
+        # FASE 1: Descobrir Parâmetros Otimizados via PSO para este tamanho de problema
         tempo_pso_ini = time.time()
-        config_otima = executar_pso(distancias)
+        config_otima = executar_pso(distancias, n)
         tempo_pso_fim = time.time()
         
         a_ot, b_ot = config_otima["alpha"], int(round(config_otima["beta"]))
@@ -337,44 +366,66 @@ def rodar_experimento_completo():
         if na_ot < 4: na_ot = 4
         
         print("\n" + "-"*50)
-        print("CONFIGURAÇÃO DE PARÂMETROS ENCONTRADA PELO PSO:")
-        print(f"  > Alpha (α): {a_ot:.4f}")
-        print(f"  > Beta (β) [Arredondado]: {b_ot}")
-        print(f"  > Rho Evaporação (ρ): {r_ot:.4f}")
-        print(f"  > Fator Q: {q_ot:.4f}")
-        print(f"  > Nº de Formigas (na) [Arredondado]: {na_ot}")
-        print(f"Tempo total gasto no Fine-Tuning do PSO: {tempo_pso_fim - tempo_pso_ini:.2f}s")
+        print(f"CONFIGURAÇÃO ENCONTRADA PELO PSO PARA {n} CIDADES:")
+        print(f"  > Alpha (α): {a_ot:.4f} | Beta (β): {b_ot} | Rho (ρ): {r_ot:.4f} | Q: {q_ot:.4f} | Formigas (na): {na_ot}")
+        print(f"Tempo de Execução do PSO: {tempo_pso_fim - tempo_pso_ini:.2f}s")
         print("-"*50)
         
-        # FASE 2: Validar o ACO Clássico vs ACO com os Parâmetros do PSO
+        # FASE 2: Validar o ACO Clássico vs ACO + PSO (10 execuções independentes)
         distancias_classicas = []
         distancias_otimizadas = []
         
-        print("\nExecutando Prova Estatística (10 execuções independentes)...")
+        hist_conv_classico_ex = None
+        hist_conv_otimizado_ex = None
+        
+        print(f"Executando Prova Estatística (10 execuções) para {n} cidades...")
         for i in range(NUM_EXECUCOES):
-            # ACO Clássico (Parâmetros Fixos e Estáticos de Fábrica, usando 20 formigas padrão)
+            # ACO Clássico
             res_cl = executar_aco(distancias, seed=100+i, alpha=ALFA, beta=BETA, rho=RHO_FINAL, q=Q, num_formigas=20)
             distancias_classicas.append(res_cl["melhor_distancia"])
             
-            # ACO Otimizado (Parâmetros Dinâmicos e Inteligentes vindos do PSO)
+            # ACO Otimizado
             res_ot = executar_aco(distancias, seed=100+i, alpha=a_ot, beta=b_ot, rho=r_ot, q=q_ot, num_formigas=na_ot)
             distancias_otimizadas.append(res_ot["melhor_distancia"])
             
-        print("\n=================== RESULTADOS FINAIS ===================")
-        print(f"ACO CLÁSSICO:  Média = {statistics.mean(distancias_classicas):.2f} | Melhor = {min(distancias_classicas):.2f}")
-        print(f"ACO + PSO:     Média = {statistics.mean(distancias_otimizadas):.2f} | Melhor = {min(distancias_otimizadas):.2f}")
-        print("=========================================================")
+            # Coleta o histórico da primeira execução para montar a curva de convergência interna do ACO
+            if i == 0:
+                hist_conv_classico_ex = res_cl["historico"]
+                hist_conv_otimizado_ex = res_ot["historico"]
+            
+        # Armazena as médias encontradas para compor o gráfico global ao fim do script
+        media_cl = statistics.mean(distancias_classicas)
+        media_ot = statistics.mean(distancias_otimizadas)
+        historico_medias_classicas.append(media_cl)
+        historico_medias_otimizadas.append(media_ot)
         
-        # Geração do Gráfico de Convergência do PSO
-        plt.figure(figsize=(8, 5))
-        plt.plot(config_otima["historico"], color="blue", linewidth=2, label="Fitness (Média de Rota)")
-        plt.title(f"Curva de Convergência do Enxame (Fine-Tuning das Cidades)")
+        print(f"\nResultados Parciais ({n} Cidades):")
+        print(f"  > ACO CLÁSSICO:  Média = {media_cl:.2f} | Melhor = {min(distancias_classicas):.2f}")
+        print(f"  > ACO + PSO:     Média = {media_ot:.2f} | Melhor = {min(distancias_otimizadas):.2f}")
+        
+        # ----------------------------------------------------
+        # Geração de Gráficos Individuais por Instância
+        # ----------------------------------------------------
+        # 1. Boxplot de dispersão estatística para este tamanho
+        plotar_comparacao_boxplot(distancias_classicas, distancias_otimizadas, n)
+        
+        # 2. Gráfico de convergência interna das iterações para este tamanho
+        plotar_convergencia_aco_comparativo(hist_conv_classico_ex, hist_conv_otimizado_ex, n)
+        
+        # 3. Curva de convergência do enxame do PSO buscando os parâmetros
+        plt.figure(figsize=(7, 4))
+        plt.plot(config_otima["historico"], color="blue", linewidth=2, label="Busca de Parâmetros")
+        plt.title(f"Evolução do Enxame PSO ({n} Cidades)")
         plt.xlabel("Iteração do PSO")
-        plt.ylabel("Fitness (Menor Distância)")
-        plt.grid(True, linestyle="--", alpha=0.6)
-        plt.legend()
-        plt.savefig("convergencia_pso_artigo.png", bbox_inches='tight')
-        print("\nGráfico 'convergencia_pso_artigo.png' gerado com sucesso!")
+        plt.ylabel("Fitness Médio")
+        plt.grid(True, linestyle="--", alpha=0.5)
+        plt.savefig(f"graficos-comparativos/convergencia_pso_{n}_cidades.png", bbox_inches='tight')
+        plt.close()
+
+    # ----------------------------------------------------
+    # Geração do Gráfico Comparativo Final (Toda a Bateria)
+    # ----------------------------------------------------
+    plotar_grafico_barras_geral(TAMANHOS_PROBLEMA, historico_medias_classicas, historico_medias_otimizadas)
 
 if __name__ == "__main__":
     rodar_experimento_completo()
