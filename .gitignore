@@ -1,2 +1,38 @@
+# Pastas locais do projeto
 enviar/
+graficos1/
+agents/
+
+# Ambientes virtuais Python
 venv/
+.venv/
+env/
+ENV/
+
+# Bytecode e caches Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Empacotamento e distribuição
+build/
+dist/
+*.egg-info/
+*.egg
+
+# Cobertura de testes
+.coverage
+htmlcov/
+
+# Resultados gerados localmente (mantém apenas o README)
+results/*
+!results/README.md
+
+# Editores e sistema operacional
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
