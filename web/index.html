@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ACO-PSO Lab — Otimização Híbrida para o Caixeiro-Viajante (TSP)</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">WASM</span>
+      <div>
+        <h1>ACO-PSO Lab</h1>
+        <p class="subtitle">Colônia de Formigas + Enxame de Partículas no Navegador (Pyodide)</p>
+      </div>
+    </div>
+    <div class="runtime-status" id="runtimeStatus" aria-live="polite">
+      <span class="status-dot loading" id="statusDot"></span>
+      <span id="statusText">Inicializando Pyodide (Python WebAssembly)...</span>
+    </div>
+  </header>
+
+  <nav class="main-nav" aria-label="Navegação principal">
+    <button class="nav-btn active" data-view="home">Início</button>
+    <button class="nav-btn" data-view="config">Configurar</button>
+    <button class="nav-btn" data-view="monitor">Acompanhamento</button>
+    <button class="nav-btn" data-view="results">Resultados</button>
+    <button class="nav-btn" data-view="charts">Gráficos</button>
+    <button class="nav-btn" data-view="history">Histórico <span class="badge" id="historyCount">0</span></button>
+    <button class="nav-btn" data-view="learn">Guia Educativo</button>
+  </nav>
+
+  <div id="globalAlert" class="alert hidden" role="alert"></div>
+
+  <main class="container">
+    <!-- 1. INÍCIO -->
+    <section id="view-home" class="view active">
+      <div class="hero card">
+        <div>
+          <h2>Experimentos Científicos de ACO e ACO-PSO diretamente no Navegador</h2>
+          <p>
+            Execute os algoritmos Python reais do projeto <strong>aco-pso</strong> usando
+            <strong>Pyodide (WebAssembly)</strong> dentro de um <strong>Web Worker</strong>,
+            sem precisar instalar Python nem manter servidor backend.
+          </p>
+          <div class="hero-actions">
+            <button class="btn primary" id="btnQuickStart">Executar Comparativo Rápido (15 Cidades)</button>
+            <button class="btn secondary" data-goto="config">Configurar Experimento Personalizado</button>
+            <button class="btn ghost" data-goto="learn">Aprender sobre ACO e PSO</button>
+          </div>
+        </div>
+        <div class="hero-stats">
+          <div class="mini-stat">
+            <span class="mini-label">Estratégias</span>
+            <strong>4 Modelos</strong>
+            <small>ACO, Padrão, Dinâmico e Cooperativo</small>
+          </div>
+          <div class="mini-stat">
+            <span class="mini-label">Estatística</span>
+            <strong>Wilcoxon &amp; Friedman</strong>
+            <small>Com IC 95%, Cliff's Delta e Pós-teste</small>
+          </div>
+          <div class="mini-stat">
+            <span class="mini-label">Execução</span>
+            <strong>100% Client-Side</strong>
+            <small>Web Worker + Pausa/Interrupção</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <article class="card preset-card">
+          <h3>Preset Didático (10 Cidades)</h3>
+          <p>Ideal para visualizar rapidamente a convergência comparativa entre ACO Puro e ACO-PSO.</p>
+          <button class="btn secondary preset-btn" data-preset="didatico">Carregar Preset</button>
+        </article>
+        <article class="card preset-card">
+          <h3>Preset Comparativo (20 Cidades)</h3>
+          <p>Cenário equilibrado com 5 execuções independentes, teste de Wilcoxon e análise de custo.</p>
+          <button class="btn secondary preset-btn" data-preset="comparativo">Carregar Preset</button>
+        </article>
+        <article class="card preset-card">
+          <h3>Preset Científico (4 Estratégias)</h3>
+          <p>Compara ACO, ACO-PSO Padrão, Dinâmico e Cooperativo com teste de Friedman.</p>
+          <button class="btn secondary preset-btn" data-preset="cientifico">Carregar Preset</button>
+        </article>
+      </div>
+    </section>
+
+    <!-- 2. CONFIGURAÇÃO -->
+    <section id="view-config" class="view">
+      <div class="section-header">
+        <div>
+          <h2>Configuração do Experimento</h2>
+          <p>Defina a instância TSP, escolha a estratégia e ajuste parâmetros ou carregue um JSON salvo.</p>
+        </div>
+        <div class="toolbar">
+          <label class="toggle-mode">
+            <input type="checkbox" id="advancedModeToggle">
+            <span>Modo Avançado</span>
+          </label>
+          <button class="btn ghost" id="btnLoadConfig">Carregar JSON</button>
+          <input type="file" id="configFileInput" accept=".json" class="hidden">
+          <button class="btn ghost" id="btnDownloadConfig">Exportar JSON</button>
+        </div>
+      </div>
+
+      <form id="experimentForm" class="config-grid" novalidate>
+        <div class="card">
+          <h3>Instância TSP &amp; Execução</h3>
+          <div class="field">
+            <label for="expName">Nome do Experimento</label>
+            <input type="text" id="expName" value="comparativo_tsp" required>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="numCities">
+                Quantidade de Cidades
+                <span class="tip" title="Número de cidades (3 a 60 recomendadas no navegador).">?</span>
+              </label>
+              <input type="number" id="numCities" min="3" max="100" value="15" required>
+            </div>
+            <div class="field">
+              <label for="tspSeed">
+                Semente do Grafo (Seed)
+                <span class="tip" title="Garante que as mesmas coordenadas das cidades sejam geradas.">?</span>
+              </label>
+              <input type="number" id="tspSeed" min="0" max="999999" value="2020" required>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="algorithmMode">Algoritmo / Estratégia</label>
+              <select id="algorithmMode">
+                <option value="comparative" selected>Comparativo (ACO Puro vs ACO-PSO)</option>
+                <option value="aco">ACO Puro (Parâmetros Fixos)</option>
+                <option value="aco_pso">ACO-PSO Padrão (Tuning Offline)</option>
+                <option value="dynamic_hybrid">ACO-PSO Dinâmico (Online)</option>
+                <option value="cooperative_hybrid">ACO-PSO Cooperativo (Arquivo Elite)</option>
+                <option value="all_strategies">Todas as 4 Estratégias (Friedman)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="numRuns">
+                Execuções Independentes
+                <span class="tip" title="Número de repetições pareadas para cálculo de estatísticas.">?</span>
+              </label>
+              <input type="number" id="numRuns" min="1" max="30" value="3" required>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="acoMaxIter">Iterações Máximas do ACO</label>
+              <input type="number" id="acoMaxIter" min="5" max="2000" value="80" required>
+            </div>
+            <div class="field">
+              <label for="acoStagnation">Parada por Estagnação (ACO)</label>
+              <input type="number" id="acoStagnation" min="2" max="500" value="20" required>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn secondary" id="btnPreviewTSP">Pré-visualizar Mapa</button>
+            <button type="submit" class="btn primary" id="btnRunExperiment">Iniciar Experimento</button>
+          </div>
+          <div id="validationErrors" class="validation-box hidden"></div>
+        </div>
+
+        <div class="card">
+          <h3>Pré-visualização da Instância TSP</h3>
+          <canvas id="previewCanvas" width="460" height="340" class="tsp-canvas"></canvas>
+          <p class="hint">
+            Dica: para execuções rápidas no navegador (WebAssembly), comece com 10 a 25 cidades.
+            Acima de 50 cidades com PSO intenso, prefira a execução local em Python.
+          </p>
+        </div>
+
+        <!-- PARÂMETROS AVANÇADOS ACO -->
+        <div class="card advanced-only hidden" id="advancedAcoCard">
+          <h3>Parâmetros do ACO (Avançado)</h3>
+          <div class="field-row">
+            <div class="field">
+              <label for="acoAlpha">Alpha (α — Feromônio) <span class="tip" title="Peso da trilha de feromônio na probabilidade de escolha (0.1 a 5.0).">?</span></label>
+              <input type="number" id="acoAlpha" step="0.1" min="0" max="10" value="1.0">
+            </div>
+            <div class="field">
+              <label for="acoBeta">Beta (β — Visibilidade) <span class="tip" title="Peso da heurística 1/distância (0.1 a 5.0).">?</span></label>
+              <input type="number" id="acoBeta" step="0.1" min="0" max="10" value="2.0">
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="acoRho">Rho (ρ — Evaporação) <span class="tip" title="Taxa de evaporação do feromônio entre 0.01 e 0.99.">?</span></label>
+              <input type="number" id="acoRho" step="0.05" min="0.01" max="0.99" value="0.3">
+            </div>
+            <div class="field">
+              <label for="acoQ">Q (Depósito) <span class="tip" title="Constante de depósito proporcional a Q / distância.">?</span></label>
+              <input type="number" id="acoQ" step="1" min="0.1" max="500" value="10">
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="acoAnts">Número de Formigas (na)</label>
+              <input type="number" id="acoAnts" min="2" max="100" value="15">
+            </div>
+            <div class="field">
+              <label for="baseSeed">Semente Base das Execuções</label>
+              <input type="number" id="baseSeed" min="0" max="999999" value="1000">
+            </div>
+          </div>
+        </div>
+
+        <!-- PARÂMETROS AVANÇADOS PSO -->
+        <div class="card advanced-only hidden" id="advancedPsoCard">
+          <h3>Parâmetros do PSO (Avançado)</h3>
+          <div class="field-row">
+            <div class="field">
+              <label for="psoParticles">Partículas do Enxame</label>
+              <input type="number" id="psoParticles" min="2" max="50" value="6">
+            </div>
+            <div class="field">
+              <label for="psoMaxIter">Iterações do PSO</label>
+              <input type="number" id="psoMaxIter" min="1" max="100" value="5">
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="psoStagnation">Estagnação do PSO</label>
+              <input type="number" id="psoStagnation" min="1" max="50" value="4">
+            </div>
+            <div class="field">
+              <label for="psoInertia">Estratégia de Inércia</label>
+              <select id="psoInertia">
+                <option value="linear_decay" selected>Decaimento Linear</option>
+                <option value="clerc">Constrição de Clerc (χ)</option>
+                <option value="exponential_decay">Decaimento Exponencial</option>
+                <option value="constant">Inércia Constante</option>
+              </select>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="psoC1">Cognitivo (c1)</label>
+              <input type="number" id="psoC1" step="0.05" min="0" max="5" value="2.05">
+            </div>
+            <div class="field">
+              <label for="psoC2">Social (c2)</label>
+              <input type="number" id="psoC2" step="0.05" min="0" max="5" value="2.05">
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="hybridEvalRuns">Execuções ACO por Partícula</label>
+              <input type="number" id="hybridEvalRuns" min="1" max="5" value="2">
+            </div>
+            <div class="field">
+              <label for="hybridEvalIter">Iterações ACO na Avaliação PSO</label>
+              <input type="number" id="hybridEvalIter" min="5" max="300" value="35">
+            </div>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- 3. ACOMPANHAMENTO -->
+    <section id="view-monitor" class="view">
+      <div class="section-header">
+        <div>
+          <h2>Acompanhamento em Tempo Real</h2>
+          <p id="monitorSubtitle">Aguardando início do experimento.</p>
+        </div>
+        <div class="toolbar">
+          <button class="btn secondary" id="btnPauseResume" disabled>Pausar</button>
+          <button class="btn danger" id="btnStopExperiment" disabled>Interromper</button>
+        </div>
+      </div>
+
+      <div class="progress-wrap card">
+        <div class="progress-meta">
+          <span id="progressLabel">Pronto</span>
+          <span id="progressPct">0%</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="card kpi"><span>Algoritmo / Fase</span><strong id="kpiPhase">—</strong></div>
+        <div class="card kpi"><span>Iteração Atual</span><strong id="kpiIter">0</strong></div>
+        <div class="card kpi"><span>Distância Atual</span><strong id="kpiCurrent">—</strong></div>
+        <div class="card kpi"><span>Melhor Distância</span><strong id="kpiBest">—</strong></div>
+        <div class="card kpi"><span>Tempo Decorrido</span><strong id="kpiElapsed">0.0s</strong></div>
+        <div class="card kpi"><span>Memória JS (Heap)</span><strong id="kpiMemory">—</strong></div>
+      </div>
+
+      <div class="monitor-grid">
+        <div class="card">
+          <h3>Mapa TSP — Melhor Rota Encontrada</h3>
+          <canvas id="liveRouteCanvas" width="520" height="400" class="tsp-canvas"></canvas>
+        </div>
+        <div class="stack">
+          <div class="card">
+            <h3>Evolução do ACO (Tempo Real)</h3>
+            <canvas id="liveAcoChart" width="520" height="190" class="chart-canvas"></canvas>
+          </div>
+          <div class="card">
+            <h3>Evolução do PSO (Fitness Médio)</h3>
+            <canvas id="livePsoChart" width="520" height="190" class="chart-canvas"></canvas>
+          </div>
+          <div class="card">
+            <h3>Melhores Parâmetros Encontrados pelo PSO</h3>
+            <div class="params-grid" id="livePsoParams">
+              <span>α: —</span><span>β: —</span><span>ρ: —</span><span>Q: —</span><span>na: —</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. RESULTADOS -->
+    <section id="view-results" class="view">
+      <div class="section-header">
+        <div>
+          <h2>Resultados do Experimento</h2>
+          <p id="resultsSubtitle">Execute ou selecione um experimento no histórico para inspecionar métricas.</p>
+        </div>
+        <div class="toolbar">
+          <button class="btn secondary" id="btnExportCSV" disabled>Exportar CSV</button>
+          <button class="btn secondary" id="btnExportJSON" disabled>Exportar JSON</button>
+          <button class="btn ghost" data-goto="charts">Ver Gráficos Detalhados</button>
+        </div>
+      </div>
+
+      <div id="resultsEmpty" class="card empty-state">
+        Nenhum experimento concluído ainda. Vá em <strong>Configurar</strong> ou use o <strong>Comparativo Rápido</strong> na página inicial.
+      </div>
+
+      <div id="resultsContent" class="hidden">
+        <div class="kpi-grid" id="resultsSummaryCards"></div>
+
+        <div class="card">
+          <h3>Métricas Estatísticas Descritivas</h3>
+          <div class="table-wrap">
+            <table id="statsTable">
+              <thead>
+                <tr>
+                  <th>Algoritmo</th><th>Média</th><th>Mediana</th><th>Desvio Padrão</th>
+                  <th>Variância</th><th>Melhor</th><th>Pior</th><th>Q1 / Q3</th><th>IC 95%</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Testes Estatísticos e Tamanho de Efeito</h3>
+          <div id="statTestsContainer" class="tests-list"></div>
+        </div>
+
+        <div class="card">
+          <h3>Métricas Computacionais</h3>
+          <div class="table-wrap">
+            <table id="compTable">
+              <thead>
+                <tr>
+                  <th>Algoritmo</th><th>Tempo Total Médio (s)</th><th>Tempo PSO (s)</th>
+                  <th>Tempo ACO Final (s)</th><th>Avaliações Médias</th><th>Iterações Médias</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. ANÁLISE DE GRÁFICOS -->
+    <section id="view-charts" class="view">
+      <div class="section-header">
+        <div>
+          <h2>Análise Visual e Exportação de Gráficos</h2>
+          <p>Todos os gráficos são renderizados localmente e podem ser baixados em PNG.</p>
+        </div>
+      </div>
+
+      <div id="chartsEmpty" class="card empty-state">
+        Execute um experimento para gerar os gráficos comparativos, boxplots, custo computacional e melhor rota TSP.
+      </div>
+
+      <div id="chartsGrid" class="charts-grid hidden">
+        <div class="card chart-card">
+          <div class="chart-head">
+            <h3>Convergência Comparativa (Média ± Desvio)</h3>
+            <button class="btn ghost small download-chart" data-canvas="chartConvergence" data-name="convergencia_comparativa.png">Baixar PNG</button>
+          </div>
+          <canvas id="chartConvergence" width="560" height="320" class="chart-canvas"></canvas>
+        </div>
+
+        <div class="card chart-card">
+          <div class="chart-head">
+            <h3>Boxplots das Soluções</h3>
+            <button class="btn ghost small download-chart" data-canvas="chartBoxplot" data-name="boxplots_solucoes.png">Baixar PNG</button>
+          </div>
+          <canvas id="chartBoxplot" width="560" height="320" class="chart-canvas"></canvas>
+        </div>
+
+        <div class="card chart-card">
+          <div class="chart-head">
+            <h3>Convergência do Enxame PSO</h3>
+            <button class="btn ghost small download-chart" data-canvas="chartPso" data-name="convergencia_pso.png">Baixar PNG</button>
+          </div>
+          <canvas id="chartPso" width="560" height="320" class="chart-canvas"></canvas>
+        </div>
+
+        <div class="card chart-card">
+          <div class="chart-head">
+            <h3>Custo Computacional (PSO vs ACO Final)</h3>
+            <button class="btn ghost small download-chart" data-canvas="chartCost" data-name="custo_computacional.png">Baixar PNG</button>
+          </div>
+          <canvas id="chartCost" width="560" height="320" class="chart-canvas"></canvas>
+        </div>
+
+        <div class="card chart-card full-width">
+          <div class="chart-head">
+            <h3>Melhor Rota TSP Encontrada</h3>
+            <button class="btn ghost small download-chart" data-canvas="chartBestRoute" data-name="melhor_rota_tsp.png">Baixar PNG</button>
+          </div>
+          <canvas id="chartBestRoute" width="760" height="420" class="tsp-canvas"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. HISTÓRICO -->
+    <section id="view-history" class="view">
+      <div class="section-header">
+        <div>
+          <h2>Histórico Local de Experimentos</h2>
+          <p>Salvo automaticamente no navegador (<code>localStorage</code>). Selecione dois registros para comparar.</p>
+        </div>
+        <div class="toolbar">
+          <button class="btn secondary" id="btnCompareSelected" disabled>Comparar Selecionados (0/2)</button>
+          <button class="btn danger" id="btnClearHistory">Limpar Histórico</button>
+        </div>
+      </div>
+
+      <div id="comparePanel" class="card hidden">
+        <h3>Comparação entre Experimentos Selecionados</h3>
+        <div id="compareTableWrap" class="table-wrap"></div>
+      </div>
+
+      <div class="card">
+        <div id="historyEmpty" class="empty-state">Nenhum experimento salvo no histórico ainda.</div>
+        <div class="table-wrap hidden" id="historyTableWrap">
+          <table id="historyTable">
+            <thead>
+              <tr>
+                <th>Comparar</th><th>ID</th><th>Nome</th><th>Modo</th>
+                <th>Cidades</th><th>Melhor Distância</th><th>Ações</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. GUIA EDUCATIVO -->
+    <section id="view-learn" class="view">
+      <div class="section-header">
+        <div>
+          <h2>Guia Educativo — ACO, PSO e Hibridização</h2>
+          <p>Conceitos fundamentais, significado dos parâmetros e dicas experimentais.</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <article class="card edu-card">
+          <h3>Ant Colony Optimization (ACO)</h3>
+          <p>
+            Inspirado no comportamento de busca por alimento de formigas reais. Cada formiga constrói uma rota
+            completa do TSP escolhendo a próxima cidade proporcionalmente a
+            <code>τ(i,j)<sup>α</sup> · η(i,j)<sup>β</sup></code>, onde <code>τ</code> é o feromônio acumulado e
+            <code>η = 1 / distância</code> é a visibilidade heurística.
+          </p>
+          <ul>
+            <li><strong>Alpha (α):</strong> controla a importância do feromônio histórico. Valores altos aceleram a convergência, mas podem causar estagnação precoce.</li>
+            <li><strong>Beta (β):</strong> controla a influência da distância curta imediata (comportamento guloso).</li>
+            <li><strong>Rho (ρ):</strong> taxa de evaporação em (0, 1). Evita que rotas subótimas antigas dominem a busca.</li>
+            <li><strong>Q e Formigas (na):</strong> definem a intensidade de depósito e o tamanho da colônia por iteração.</li>
+          </ul>
+        </article>
+
+        <article class="card edu-card">
+          <h3>Particle Swarm Optimization (PSO)</h3>
+          <p>
+            Meta-heurística inspirada no voo coordenado de bandos de aves. Cada partícula representa um vetor candidato
+            de hiperparâmetros do ACO <code>(α, β, ρ, Q, na)</code> e ajusta sua velocidade combinando:
+          </p>
+          <ul>
+            <li><strong>Inércia (w) ou Constrição de Clerc (χ):</strong> equilibra exploração global e refinamento local.</li>
+            <li><strong>Componente Cognitiva (c1):</strong> atrai a partícula para sua melhor posição individual (<code>pbest</code>).</li>
+            <li><strong>Componente Social (c2):</strong> atrai a partícula para a melhor configuração global do enxame (<code>gbest</code>).</li>
+            <li><strong>Cache de Avaliações:</strong> evita reexecutar o ACO quando arredondamentos discretos produzem parâmetros repetidos.</li>
+          </ul>
+        </article>
+
+        <article class="card edu-card">
+          <h3>Estratégias Híbridas Disponíveis</h3>
+          <ul>
+            <li><strong>ACO-PSO Padrão:</strong> PSO otimiza os parâmetros em sementes de treinamento; em seguida, o ACO executa a busca final com sementes de validação separadas.</li>
+            <li><strong>ACO-PSO Dinâmico (Online):</strong> um enxame leve ajusta <code>(α, β, ρ, Q)</code> em tempo de execução a cada janela de iterações sem zerar os feromônios.</li>
+            <li><strong>ACO-PSO Cooperativo:</strong> compartilha um arquivo elite das melhores rotas encontradas durante o PSO para inicializar (<em>warm-start</em>) a matriz de feromônios da busca final.</li>
+          </ul>
+        </article>
+
+        <article class="card edu-card">
+          <h3>Boas Práticas &amp; Limitações no Navegador</h3>
+          <ul>
+            <li>Os cálculos rodam em Python real via <strong>Pyodide (WebAssembly)</strong> dentro de um <strong>Web Worker</strong>, mantendo a página responsiva.</li>
+            <li>Devido ao overhead do WebAssembly em thread única, recomenda-se usar entre <strong>10 e 30 cidades</strong> no navegador.</li>
+            <li>Para estudos extensos (50–100+ cidades e 30 execuções), exporte sua configuração em JSON e execute localmente via CLI: <code>python -m aco_pso run --config config.json</code>.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>Projeto ACO-PSO — Execução Local (Python) &amp; WebAssembly (Pyodide)</span>
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

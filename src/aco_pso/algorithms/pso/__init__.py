@@ -1,7 +1,17 @@
 """Módulo do algoritmo de Otimização por Enxame de Partículas (PSO)."""
 
-from aco_pso.algorithms.pso.particle import Particula, ParticulaClassica
+from aco_pso.algorithms.pso.particle import (
+    DEFAULT_ACO_SEARCH_SPACE,
+    Particula,
+    ParticulaClassica,
+    Particle,
+    VariableSpec,
+)
 from aco_pso.algorithms.pso.pso import (
+    PSOConfig,
+    PSOResult,
+    ParticleSwarmOptimization,
+    VALID_INERTIA_STRATEGIES,
     atualizar_melhor_global,
     atualizar_melhor_global_classico,
     atualizar_melhor_pessoal,
@@ -10,6 +20,7 @@ from aco_pso.algorithms.pso.pso import (
     atualizar_posicao_classica,
     atualizar_velocidade,
     atualizar_velocidade_classica,
+    compute_swarm_diversity,
     criar_enxame,
     criar_enxame_classico,
     executar_pso,
@@ -19,6 +30,14 @@ from aco_pso.algorithms.pso.pso import (
 )
 
 __all__ = [
+    "VariableSpec",
+    "DEFAULT_ACO_SEARCH_SPACE",
+    "Particle",
+    "PSOConfig",
+    "PSOResult",
+    "ParticleSwarmOptimization",
+    "VALID_INERTIA_STRATEGIES",
+    "compute_swarm_diversity",
     "Particula",
     "ParticulaClassica",
     "criar_enxame",

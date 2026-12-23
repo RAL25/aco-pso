@@ -1,6 +1,16 @@
 """Módulo de visualização e exportação de gráficos."""
 
 from aco_pso.visualization.plots import (
+    generate_experiment_plots,
+    plot_aco_convergence,
+    plot_boxplots,
+    plot_comparative_convergence,
+    plot_execution_times,
+    plot_means_with_ci,
+    plot_objective_evaluations,
+    plot_pso_convergence,
+    plot_statistical_tests,
+    plot_tsp_route,
     plotar_barras_media_desvio,
     plotar_boxplot_solucoes,
     plotar_boxplot_tempos,
@@ -15,6 +25,16 @@ from aco_pso.visualization.plots import (
 )
 
 __all__ = [
+    "generate_experiment_plots",
+    "plot_aco_convergence",
+    "plot_pso_convergence",
+    "plot_comparative_convergence",
+    "plot_boxplots",
+    "plot_means_with_ci",
+    "plot_statistical_tests",
+    "plot_execution_times",
+    "plot_objective_evaluations",
+    "plot_tsp_route",
     "plotar_comparacao_boxplot",
     "plotar_convergencia_aco_comparativo",
     "plotar_convergencia_pso",

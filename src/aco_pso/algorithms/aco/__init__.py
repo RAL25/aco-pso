@@ -17,8 +17,16 @@ from aco_pso.algorithms.aco.aco_stagnation import (
     executar_aco_classico,
     inicializar_feromonios,
 )
+from aco_pso.algorithms.aco.ant import Ant
+from aco_pso.algorithms.aco.pheromone import PheromoneMatrix
+from aco_pso.algorithms.aco.solver import ACOConfig, ACOResult, AntColonyOptimization
 
 __all__ = [
+    "Ant",
+    "PheromoneMatrix",
+    "ACOConfig",
+    "ACOResult",
+    "AntColonyOptimization",
     "inicializar_feromonios_puro",
     "escolher_proxima_cidade_roleta",
     "construir_rota_puro",
