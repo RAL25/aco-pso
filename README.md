@@ -3,8 +3,11 @@
 Aplicação modular, testável e reproduzível para estudar, executar e comparar algoritmos de **Otimização por Colônia de Formigas (ACO)**, **Otimização por Enxame de Partículas (PSO)** e **estratégias híbridas ACO-PSO** aplicados ao Problema do Caixeiro-Viajante (TSP).
 
 O projeto oferece duas formas de utilização:
+
 1. **Execução local (Python / CLI):** experimentos reprodutíveis em terminal com exportação estruturada (CSV, JSON, Markdown) e gráficos em alta resolução via Matplotlib.
 2. **Execução no navegador (GitHub Pages + Pyodide / WebAssembly):** interface web estática que executa o mesmo núcleo Python diretamente no navegador dentro de um Web Worker, sem backend.
+
+- **[🚀 Acessar aplicação ACO-PSO](https://ral25.github.io/aco-pso/)**
 
 ---
 
@@ -123,6 +126,7 @@ python -m aco_pso aco-puro --tamanhos 10 20 --execucoes 5
 O workflow `.github/workflows/pages.yml` gera automaticamente `web/py/aco_pso_pkg.json` e publica o diretório `web/` no GitHub Pages a cada push na branch `main`. Basta ativar **Settings → Pages → Source: GitHub Actions** no repositório.
 
 ### Recursos da Interface Web
+
 - **7 seções:** Início (com presets), Configurar (modo simplificado/avançado + validação + JSON), Acompanhamento ao Vivo (mapa TSP + curvas + Pausar/Continuar/Interromper), Resultados (estatísticas + Wilcoxon/Friedman + custo computacional), Gráficos (PNG), Histórico (`localStorage` com comparação lado a lado) e Guia Educativo.
 
 ---
